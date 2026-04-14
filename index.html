@@ -1,0 +1,2274 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Álgebra Básica - Plataforma Completa con Calculadora</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f7fa; color: #2c3e50; }
+        .container { max-width: 1100px; margin: 0 auto; padding: 1.5rem; }
+        
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        .navbar h1 { font-size: 28px; font-weight: 600; margin-bottom: 0.5rem; }
+        .navbar p { font-size: 14px; opacity: 0.9; }
+        
+        .toolbar {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .toolbar button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+            background: white;
+            border: 2px solid #667eea;
+            color: #667eea;
+        }
+        
+        .toolbar button:hover { background: #667eea; color: white; }
+        .toolbar button.active { background: #667eea; color: white; }
+        
+        .progress-section {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+        }
+        .progress-bar { width: 100%; height: 8px; background: #e9ecef; border-radius: 4px; overflow: hidden; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #667eea 0%, #764ba2 100%); transition: width 0.3s; }
+        .progress-text { font-size: 13px; color: #666; margin-top: 0.75rem; text-align: center; }
+        
+        .module-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+        .module-card {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        .module-card:hover { border-color: #667eea; box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15); }
+        .module-card.active { border-color: #667eea; background: #f0f4ff; }
+        .module-card.completed { border-color: #28a745; background: #f0fdf4; }
+        .module-card h3 { font-size: 16px; font-weight: 600; margin-bottom: 0.5rem; color: #667eea; }
+        .module-card p { font-size: 13px; color: #666; margin-bottom: 1rem; }
+        .module-status { font-size: 12px; font-weight: 600; color: #666; }
+        .module-status.completed { color: #28a745; }
+        
+        .content { display: none; }
+        .content.active { display: block; }
+        
+        .calculator-panel {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+            display: none;
+        }
+        
+        .calculator-panel.active { display: block; }
+        
+        .calculator-tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #e9ecef;
+            flex-wrap: wrap;
+        }
+        
+        .calculator-tab-button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            background: transparent;
+            color: #666;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 600;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            margin-bottom: -2px;
+        }
+        
+        .calculator-tab-button:hover { color: #667eea; }
+        .calculator-tab-button.active { color: #667eea; border-bottom-color: #667eea; }
+        
+        .calculator-content { display: none; }
+        .calculator-content.active { display: block; }
+        
+        .calc-input-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .calc-input-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #667eea;
+            font-size: 13px;
+        }
+        
+        .calc-input-group input, .calc-input-group select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+        
+        .calc-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.85rem 2rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        
+        .calc-button:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4); }
+        
+        .calc-result {
+            background: #f0f4ff;
+            border-left: 4px solid #667eea;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1.5rem;
+            display: none;
+        }
+        
+        .calc-result.show { display: block; }
+        
+        .calc-result h4 {
+            margin-bottom: 0.75rem;
+            color: #667eea;
+            font-size: 14px;
+        }
+        
+        .calc-result p {
+            font-family: 'Courier New', monospace;
+            background: white;
+            padding: 1rem;
+            border-radius: 4px;
+            margin: 0.5rem 0;
+            word-break: break-all;
+        }
+        
+        .lesson {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+        .lesson h2 { font-size: 24px; font-weight: 600; margin-bottom: 1rem; color: #667eea; border-left: 4px solid #667eea; padding-left: 1rem; }
+        .lesson-content { line-height: 1.8; color: #333; }
+        .lesson-content p { margin-bottom: 1rem; }
+        .lesson-content ul { margin-left: 2rem; margin-bottom: 1rem; }
+        .lesson-content li { margin-bottom: 0.5rem; }
+        
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid #e9ecef;
+        }
+        .tab-button {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            background: transparent;
+            color: #666;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            margin-bottom: -2px;
+        }
+        .tab-button:hover { color: #667eea; }
+        .tab-button.active { color: #667eea; border-bottom-color: #667eea; }
+        
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        .definition-box {
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            border-left: 4px solid #667eea;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+        }
+        .definition-box strong { color: #667eea; font-weight: 600; }
+        
+        .example-box {
+            background: #f9f9f9;
+            border-left: 4px solid #764ba2;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 1.5rem 0;
+            font-family: 'Courier New', monospace;
+        }
+        .example-label { color: #764ba2; font-weight: 600; font-size: 13px; text-transform: uppercase; margin-bottom: 0.75rem; }
+        .math { font-family: 'Courier New', monospace; font-weight: 600; background: #f0f0f0; padding: 2px 6px; border-radius: 3px; }
+        
+        .difficulty-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-right: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .difficulty-basic { background: #d4edda; color: #155724; }
+        .difficulty-intermediate { background: #fff3cd; color: #856404; }
+        .difficulty-advanced { background: #f8d7da; color: #721c24; }
+        
+        .quiz-container {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+        .question { margin-bottom: 2rem; padding-bottom: 2rem; border-bottom: 1px solid #e9ecef; }
+        .question:last-child { border-bottom: none; }
+        .question-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
+        .question-text { font-size: 15px; font-weight: 600; color: #2c3e50; flex: 1; }
+        
+        .option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 0.75rem 1rem;
+            margin-bottom: 0.75rem;
+            background: #f9f9f9;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .option:hover { background: #f0f0f0; border-color: #667eea; }
+        .option input[type="radio"] { cursor: pointer; width: 18px; height: 18px; }
+        .option.correct { background: #d4edda; border-color: #28a745; }
+        .option.correct span { color: #155724; font-weight: 500; }
+        .option.incorrect { background: #f8d7da; border-color: #dc3545; }
+        .option.incorrect span { color: #721c24; font-weight: 500; }
+        
+        .feedback {
+            font-size: 13px;
+            margin-top: 0.75rem;
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            display: none;
+            font-weight: 500;
+        }
+        .feedback.show { display: block; }
+        .feedback.correct { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+        .feedback.incorrect { background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb; }
+        
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+        button {
+            padding: 0.85rem 1.75rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 16px rgba(102, 126, 234, 0.5); }
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #2c3e50;
+            border: 2px solid #e9ecef;
+        }
+        .btn-secondary:hover { background: #e9ecef; border-color: #667eea; }
+        
+        .summary-box {
+            background: linear-gradient(135deg, #d4edda 0%, #c3e6cb 100%);
+            border: 2px solid #28a745;
+            color: #155724;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-top: 2rem;
+            display: none;
+        }
+        .summary-box.show { display: block; }
+        
+        @media (max-width: 768px) {
+            .module-grid { grid-template-columns: 1fr; }
+            .navbar h1 { font-size: 20px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- NAVBAR -->
+        <div class="navbar">
+            <h1>Álgebra Básica - Plataforma Completa</h1>
+            <p>5 módulos + Calculadora algebraica | Matemática Fundamental | Primer Semestre</p>
+        </div>
+
+        <!-- TOOLBAR -->
+        <div class="toolbar">
+            <button onclick="goHome()" class="active">Módulos</button>
+            <button onclick="showCalculator()">Calculadora Algebraica</button>
+        </div>
+
+        <!-- PROGRESS -->
+        <div class="progress-section">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+            <div class="progress-text">Progreso: <span id="progressText">0</span>/5 módulos completados</div>
+        </div>
+
+        <!-- CALCULATOR PANEL -->
+        <div class="calculator-panel" id="calculatorPanel">
+            <h2 style="color: #667eea; margin-bottom: 1.5rem;">Calculadora Algebraica</h2>
+            
+            <div class="calculator-tabs">
+                <button class="calculator-tab-button active" onclick="switchCalcTab('exponentes', this)">Exponentes</button>
+                <button class="calculator-tab-button" onclick="switchCalcTab('clasificacion', this)">Clasificación</button>
+                <button class="calculator-tab-button" onclick="switchCalcTab('operaciones', this)">Operaciones</button>
+                <button class="calculator-tab-button" onclick="switchCalcTab('signos', this)">Leyes de Signos</button>
+            </div>
+
+            <!-- EXPONENTES -->
+            <div id="exponentes" class="calculator-content active">
+                <h3 style="margin-bottom: 1rem; color: #667eea;">Simplificación de Exponentes</h3>
+                
+                <div class="calc-input-group">
+                    <label>Operación:</label>
+                    <select id="expOp" onchange="updateExpExample()">
+                        <option value="producto">Producto (xᵐ · xⁿ = xᵐ⁺ⁿ)</option>
+                        <option value="cociente">Cociente (xᵐ ÷ xⁿ = xᵐ⁻ⁿ)</option>
+                        <option value="potencia">Potencia de Potencia ((xᵐ)ⁿ = xᵐⁿ)</option>
+                    </select>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem;">
+                    <div class="calc-input-group">
+                        <label>Variable (ej: x, a, b):</label>
+                        <input type="text" id="expVar" value="x" placeholder="x">
+                    </div>
+                    <div class="calc-input-group">
+                        <label>Exponente 1:</label>
+                        <input type="number" id="exp1" value="3">
+                    </div>
+                    <div class="calc-input-group">
+                        <label>Exponente 2:</label>
+                        <input type="number" id="exp2" value="2">
+                    </div>
+                </div>
+                
+                <button class="calc-button" onclick="calcExponentes()">Calcular</button>
+                
+                <div class="calc-result" id="expResult">
+                    <h4>Resultado:</h4>
+                    <p id="expOutput"></p>
+                </div>
+            </div>
+
+            <!-- CLASIFICACIÓN -->
+            <div id="clasificacion" class="calculator-content">
+                <h3 style="margin-bottom: 1rem; color: #667eea;">Clasificar Expresión Algebraica</h3>
+                
+                <div class="calc-input-group">
+                    <label>Ingresa la expresión (ej: 3x² + 2x - 5):</label>
+                    <input type="text" id="clasifExpr" placeholder="3x² + 2x - 5" value="3x² + 2x - 5">
+                </div>
+                
+                <button class="calc-button" onclick="clasificarExpresion()">Clasificar</button>
+                
+                <div class="calc-result" id="clasifResult">
+                    <h4>Análisis:</h4>
+                    <p id="clasifOutput"></p>
+                </div>
+            </div>
+
+            <!-- OPERACIONES -->
+            <div id="operaciones" class="calculator-content">
+                <h3 style="margin-bottom: 1rem; color: #667eea;">Operaciones con Monomios</h3>
+                
+                <div class="calc-input-group">
+                    <label>Operación:</label>
+                    <select id="opsType">
+                        <option value="mult">Multiplicación</option>
+                        <option value="div">División</option>
+                    </select>
+                </div>
+                
+                <div class="calc-input-group">
+                    <label>Monomio 1 (ej: 3x²):</label>
+                    <input type="text" id="mono1" placeholder="3x²" value="3x²">
+                </div>
+                
+                <div class="calc-input-group">
+                    <label>Monomio 2 (ej: 2x³):</label>
+                    <input type="text" id="mono2" placeholder="2x³" value="2x³">
+                </div>
+                
+                <button class="calc-button" onclick="calcOperaciones()">Calcular</button>
+                
+                <div class="calc-result" id="opsResult">
+                    <h4>Resultado:</h4>
+                    <p id="opsOutput"></p>
+                </div>
+            </div>
+
+            <!-- SIGNOS -->
+            <div id="signos" class="calculator-content">
+                <h3 style="margin-bottom: 1rem; color: #667eea;">Leyes de Signos</h3>
+                
+                <div class="calc-input-group">
+                    <label>Operación:</label>
+                    <select id="signoOp">
+                        <option value="mult">Multiplicación</option>
+                        <option value="div">División</option>
+                    </select>
+                </div>
+                
+                <div class="calc-input-group">
+                    <label>Signo 1:</label>
+                    <select id="signo1">
+                        <option value="+">Positivo (+)</option>
+                        <option value="-">Negativo (-)</option>
+                    </select>
+                </div>
+                
+                <div class="calc-input-group">
+                    <label>Signo 2:</label>
+                    <select id="signo2">
+                        <option value="+">Positivo (+)</option>
+                        <option value="-">Negativo (-)</option>
+                    </select>
+                </div>
+                
+                <button class="calc-button" onclick="calcSignos()">Determinar Signo</button>
+                
+                <div class="calc-result" id="signoResult">
+                    <h4>Resultado:</h4>
+                    <p id="signoOutput"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- MODULE SELECTOR -->
+        <div id="modulesView">
+            <div class="module-grid" id="moduleGrid">
+                <div class="module-card" onclick="goToModule('m0')">
+                    <h3>Módulo 0</h3>
+                    <p>Términos algebraicos</p>
+                    <div class="module-status" id="status-m0">Por comenzar</div>
+                </div>
+                <div class="module-card" onclick="goToModule('m1')">
+                    <h3>Módulo 1</h3>
+                    <p>Clasificación de expresiones</p>
+                    <div class="module-status" id="status-m1">Por comenzar</div>
+                </div>
+                <div class="module-card" onclick="goToModule('m2')">
+                    <h3>Módulo 2</h3>
+                    <p>Leyes de exponentes</p>
+                    <div class="module-status" id="status-m2">Por comenzar</div>
+                </div>
+                <div class="module-card" onclick="goToModule('m3')">
+                    <h3>Módulo 3</h3>
+                    <p>Leyes de signos</p>
+                    <div class="module-status" id="status-m3">Por comenzar</div>
+                </div>
+                <div class="module-card" onclick="goToModule('m4')">
+                    <h3>Módulo 4</h3>
+                    <p>Operaciones básicas</p>
+                    <div class="module-status" id="status-m4">Por comenzar</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MÓDULO 0: TÉRMINOS ALGEBRAICOS -->
+        <div id="m0" class="content">
+            <div class="lesson">
+                <h2>Módulo 0: Términos Algebraicos</h2>
+                
+                <div class="tabs">
+                    <button class="tab-button active" onclick="switchTab('m0-aprende', this)">Aprende</button>
+                    <button class="tab-button" onclick="switchTab('m0-ejemplos', this)">Ejemplos</button>
+                    <button class="tab-button" onclick="switchTab('m0-practica', this)">Practica (10)</button>
+                </div>
+
+                <div id="m0-aprende" class="tab-content active">
+                    <div class="lesson-content">
+                        <p><strong>Definición:</strong> Un término algebraico es la unidad básica del álgebra. Es una combinación de números y variables multiplicados entre sí.</p>
+
+                        <div class="definition-box">
+                            <p><strong>Estructura de un término algebraico:</strong></p>
+                            <ul style="margin-top: 1rem;">
+                                <li><strong>Signo:</strong> positivo (+) o negativo (-)</li>
+                                <li><strong>Coeficiente:</strong> la parte numérica</li>
+                                <li><strong>Variables:</strong> las letras (x, y, a, b, etc.)</li>
+                                <li><strong>Exponentes:</strong> los números arriba de las variables</li>
+                            </ul>
+                        </div>
+
+                        <div class="example-box">
+                            <div class="example-label">Estructura general: ±coeficiente · variables^exponentes</div>
+                            <div class="example-content">
+                                Ejemplo: -5a²b³<br>
+                                Signo: -<br>
+                                Coeficiente: 5<br>
+                                Variables: a y b<br>
+                                Grado: 2 + 3 = 5
+                            </div>
+                        </div>
+
+                        <p style="margin-top: 1.5rem;"><strong>Términos semejantes:</strong> Tienen exactamente la misma parte literal (mismas variables con los mismos exponentes).</p>
+
+                        <div class="definition-box">
+                            <p><strong>Grado de un término:</strong> Es la suma de todos los exponentes de las variables.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="m0-ejemplos" class="tab-content">
+                    <div class="lesson-content">
+                        <div class="example-box">
+                            <div class="example-label">Ejemplo 1: Término simple</div>
+                            <div class="example-content">
+                                <span class="math">7x</span><br>
+                                Signo: + | Coef: 7 | Variable: x | Grado: 1
+                            </div>
+                        </div>
+
+                        <div class="example-box">
+                            <div class="example-label">Ejemplo 2: Término con múltiples variables</div>
+                            <div class="example-content">
+                                <span class="math">-4x³yz²</span><br>
+                                Signo: - | Coef: 4 | Variables: x, y, z | Grado: 3+1+2 = 6
+                            </div>
+                        </div>
+
+                        <div class="example-box">
+                            <div class="example-label">Ejemplo 3: Término con coeficiente 1</div>
+                            <div class="example-content">
+                                <span class="math">a²b</span><br>
+                                El coeficiente 1 es implícito (no se escribe)
+                            </div>
+                        </div>
+
+                        <div class="example-box">
+                            <div class="example-label">Ejemplo 4: Identificar términos semejantes</div>
+                            <div class="example-content">
+                                <span class="math">5a²</span>, <span class="math">-3a²</span>, <span class="math">8a²</span> ✓ Son semejantes<br><br>
+                                <span class="math">2xy</span>, <span class="math">3xy²</span> ✗ No son semejantes (diferente exponente en y)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="m0-practica" class="tab-content">
+                    <div class="quiz-container">
+                        <!-- BÁSICO 1 -->
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">1. ¿Cuál es el coeficiente de -8m²?</div>
+                                <span class="difficulty-badge difficulty-basic">Básico</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q0-1', true)">
+                                <input type="radio" name="q0-1"><span>8</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q0-1', false)">
+                                <input type="radio" name="q0-1"><span>-8</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q0-1', false)">
+                                <input type="radio" name="q0-1"><span>m²</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q0-1', false)">
+                                <input type="radio" name="q0-1"><span>2</span>
+                            </div>
+                            <div class="feedback" id="q0-1"></div>
+                        </div>
+
+                        <!-- BÁSICO 2 -->
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">2. En el término 5xy, ¿cuáles son las variables?</div>
+                                <span class="difficulty-badge difficulty-basic">Básico</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q0-2', false)">
+                                <input type="radio" name="q0-2"><span>5</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q0-2', true)">
+                                <input type="radio" name="q0-2"><span>x y</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q0-2', false)">
+                                <input type="radio" name="q0-2"><span>xy</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q0-2', false)">
+                                <input type="radio" name="q0-2"><span>1</span>
+                            </div>
+                            <div class="feedback" id="q0-2"></div>
+                        </div>
+
+                        <!-- BÁSICO 3 -->
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">3. ¿Cuál es el grado del término 3a²b?</div>
+                                <span class="difficulty-badge difficulty-basic">Básico</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q0-3', false)">
+                                <input type="radio" name="q0-3"><span>2</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q0-3', true)">
+                                <input type="radio" name="q0-3"><span>3</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q0-3', false)">
+                                <input type="radio" name="q0-3"><span>1</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q0-3', false)">
+                                <input type="radio" name="q0-3"><span>5</span>
+                            </div>
+                            <div class="feedback" id="q0-3"></div>
+                        </div>
+
+                        <!-- BÁSICO 4 -->
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">4. En -7xy³z², el exponente de y es:</div>
+                                <span class="difficulty-badge difficulty-basic">Básico</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q0-4', true)">
+                                <input type="radio" name="q0-4"><span>3</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q0-4', false)">
+                                <input type="radio" name="q0-4"><span>2</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q0-4', false)">
+                                <input type="radio" name="q0-4"><span>1</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q0-4', false)">
+                                <input type="radio" name="q0-4"><span>0</span>
+                            </div>
+                            <div class="feedback" id="q0-4"></div>
+                        </div>
+
+                        <!-- BÁSICO 5 -->
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">5. ¿Cuál es el signo del término -4a²b?</div>
+                                <span class="difficulty-badge difficulty-basic">Básico</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q0-5', true)">
+                                <input type="radio" name="q0-5"><span>Negativo</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q0-5', false)">
+                                <input type="radio" name="q0-5"><span>Positivo</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q0-5', false)">
+                                <input type="radio" name="q0-5"><span>Neutro</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q0-5', false)">
+                                <input type="radio" name="q0-5"><span>No tiene</span>
+                            </div>
+                            <div class="feedback" id="q0-5"></div>
+                        </div>
+
+                        <!-- BÁSICO 6 -->
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">6. El coeficiente de abc es:</div>
+                                <span class="difficulty-badge difficulty-basic">Básico</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q0-6', true)">
+                                <input type="radio" name="q0-6"><span>1</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q0-6', false)">
+                                <input type="radio" name="q0-6"><span>0</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q0-6', false)">
+                                <input type="radio" name="q0-6"><span>3</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q0-6', false)">
+                                <input type="radio" name="q0-6"><span>No tiene</span>
+                            </div>
+                            <div class="feedback" id="q0-6"></div>
+                        </div>
+
+                        <!-- INTERMEDIO 1 -->
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">7. ¿Cuál es el grado del término -5x³y²z⁴?</div>
+                                <span class="difficulty-badge difficulty-intermediate">Intermedio</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q0-7', false)">
+                                <input type="radio" name="q0-7"><span>4</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q0-7', false)">
+                                <input type="radio" name="q0-7"><span>5</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q0-7', true)">
+                                <input type="radio" name="q0-7"><span>9</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q0-7', false)">
+                                <input type="radio" name="q0-7"><span>6</span>
+                            </div>
+                            <div class="feedback" id="q0-7"></div>
+                        </div>
+
+                        <!-- INTERMEDIO 2 -->
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">8. ¿Cuáles términos son semejantes? 3a²b y 5a²b</div>
+                                <span class="difficulty-badge difficulty-intermediate">Intermedio</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q0-8', true)">
+                                <input type="radio" name="q0-8"><span>Sí, son semejantes</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q0-8', false)">
+                                <input type="radio" name="q0-8"><span>No, tienen diferente coef</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q0-8', false)">
+                                <input type="radio" name="q0-8"><span>Sólo 3a²</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q0-8', false)">
+                                <input type="radio" name="q0-8"><span>Sólo 5b</span>
+                            </div>
+                            <div class="feedback" id="q0-8"></div>
+                        </div>
+
+                        <!-- AVANZADO 1 -->
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">9. Identifica los términos semejantes: 2x²y, -3xy², 5x²y, 4xy</div>
+                                <span class="difficulty-badge difficulty-advanced">Avanzado</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q0-9', true)">
+                                <input type="radio" name="q0-9"><span>2x²y y 5x²y</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q0-9', false)">
+                                <input type="radio" name="q0-9"><span>-3xy² y 4xy</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q0-9', false)">
+                                <input type="radio" name="q0-9"><span>Todos son semejantes</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q0-9', false)">
+                                <input type="radio" name="q0-9"><span>Ninguno es semejante</span>
+                            </div>
+                            <div class="feedback" id="q0-9"></div>
+                        </div>
+
+                        <!-- AVANZADO 2 -->
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">10. En el término -2a³b²c, el grado y el coeficiente son:</div>
+                                <span class="difficulty-badge difficulty-advanced">Avanzado</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q0-10', false)">
+                                <input type="radio" name="q0-10"><span>Grado 3, Coef -2</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q0-10', true)">
+                                <input type="radio" name="q0-10"><span>Grado 6, Coef 2</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q0-10', false)">
+                                <input type="radio" name="q0-10"><span>Grado 5, Coef -2</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q0-10', false)">
+                                <input type="radio" name="q0-10"><span>Grado 2, Coef 3</span>
+                            </div>
+                            <div class="feedback" id="q0-10"></div>
+                        </div>
+                    </div>
+                    <button class="btn-primary" onclick="completeModule('m0')">Completar Módulo 0</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MÓDULO 1: CLASIFICACIÓN (10 ejercicios) -->
+        <div id="m1" class="content">
+            <div class="lesson">
+                <h2>Módulo 1: Clasificación de Expresiones Algebraicas</h2>
+                
+                <div class="tabs">
+                    <button class="tab-button active" onclick="switchTab('m1-aprende', this)">Aprende</button>
+                    <button class="tab-button" onclick="switchTab('m1-ejemplos', this)">Ejemplos</button>
+                    <button class="tab-button" onclick="switchTab('m1-practica', this)">Practica (10)</button>
+                </div>
+
+                <div id="m1-aprende" class="tab-content active">
+                    <div class="lesson-content">
+                        <p><strong>Una expresión algebraica</strong> es una combinación de términos unidos por adición o sustracción.</p>
+
+                        <div class="definition-box">
+                            <p><strong>Clasificación por número de términos:</strong></p>
+                            <ul style="margin-top: 1rem;">
+                                <li><strong>Monomio:</strong> 1 término</li>
+                                <li><strong>Binomio:</strong> 2 términos</li>
+                                <li><strong>Trinomio:</strong> 3 términos</li>
+                                <li><strong>Polinomio:</strong> 2 o más términos</li>
+                            </ul>
+                        </div>
+
+                        <div class="definition-box" style="margin-top: 1.5rem;">
+                            <p><strong>Grado de una expresión:</strong> Es el mayor grado de todos sus términos.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="m1-ejemplos" class="tab-content">
+                    <div class="lesson-content">
+                        <div class="example-box">
+                            <div class="example-label">Ejemplo 1: Monomio</div>
+                            <div class="example-content">
+                                <span class="math">4x²</span><br>
+                                Un solo término<br>
+                                Grado: 2
+                            </div>
+                        </div>
+
+                        <div class="example-box">
+                            <div class="example-label">Ejemplo 2: Binomio</div>
+                            <div class="example-content">
+                                <span class="math">x² + 3x</span><br>
+                                Dos términos<br>
+                                Grado: 2 (del término x²)
+                            </div>
+                        </div>
+
+                        <div class="example-box">
+                            <div class="example-label">Ejemplo 3: Trinomio</div>
+                            <div class="example-content">
+                                <span class="math">2x² - 5x + 3</span><br>
+                                Tres términos<br>
+                                Grado: 2
+                            </div>
+                        </div>
+
+                        <div class="example-box">
+                            <div class="example-label">Ejemplo 4: Polinomio</div>
+                            <div class="example-content">
+                                <span class="math">a⁴ - 2a³ + 5a - 7</span><br>
+                                Cuatro términos<br>
+                                Grado: 4
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="m1-practica" class="tab-content">
+                    <div class="quiz-container">
+                        <!-- BÁSICO 1-6 -->
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">1. -5a² es un:</div>
+                                <span class="difficulty-badge difficulty-basic">Básico</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q1-1', true)">
+                                <input type="radio" name="q1-1"><span>Monomio</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q1-1', false)">
+                                <input type="radio" name="q1-1"><span>Binomio</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q1-1', false)">
+                                <input type="radio" name="q1-1"><span>Trinomio</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q1-1', false)">
+                                <input type="radio" name="q1-1"><span>Polinomio</span>
+                            </div>
+                            <div class="feedback" id="q1-1"></div>
+                        </div>
+
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">2. 3x + 2y es un:</div>
+                                <span class="difficulty-badge difficulty-basic">Básico</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q1-2', false)">
+                                <input type="radio" name="q1-2"><span>Monomio</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q1-2', true)">
+                                <input type="radio" name="q1-2"><span>Binomio</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q1-2', false)">
+                                <input type="radio" name="q1-2"><span>Trinomio</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q1-2', false)">
+                                <input type="radio" name="q1-2"><span>Tetranomio</span>
+                            </div>
+                            <div class="feedback" id="q1-2"></div>
+                        </div>
+
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">3. x² + 3x + 2 es un:</div>
+                                <span class="difficulty-badge difficulty-basic">Básico</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q1-3', false)">
+                                <input type="radio" name="q1-3"><span>Monomio</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q1-3', false)">
+                                <input type="radio" name="q1-3"><span>Binomio</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q1-3', true)">
+                                <input type="radio" name="q1-3"><span>Trinomio</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q1-3', false)">
+                                <input type="radio" name="q1-3"><span>Polinomio</span>
+                            </div>
+                            <div class="feedback" id="q1-3"></div>
+                        </div>
+
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">4. El grado de 2x⁴ - x³ + 3x + 1 es:</div>
+                                <span class="difficulty-badge difficulty-basic">Básico</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q1-4', false)">
+                                <input type="radio" name="q1-4"><span>1</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q1-4', false)">
+                                <input type="radio" name="q1-4"><span>3</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q1-4', true)">
+                                <input type="radio" name="q1-4"><span>4</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q1-4', false)">
+                                <input type="radio" name="q1-4"><span>2</span>
+                            </div>
+                            <div class="feedback" id="q1-4"></div>
+                        </div>
+
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">5. 3x - 2y + 5 es un:</div>
+                                <span class="difficulty-badge difficulty-basic">Básico</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q1-5', false)">
+                                <input type="radio" name="q1-5"><span>Monomio</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q1-5', false)">
+                                <input type="radio" name="q1-5"><span>Binomio</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q1-5', true)">
+                                <input type="radio" name="q1-5"><span>Trinomio</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q1-5', false)">
+                                <input type="radio" name="q1-5"><span>Monomio cuadrático</span>
+                            </div>
+                            <div class="feedback" id="q1-5"></div>
+                        </div>
+
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">6. El grado de 5xy² es:</div>
+                                <span class="difficulty-badge difficulty-basic">Básico</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q1-6', false)">
+                                <input type="radio" name="q1-6"><span>1</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q1-6', false)">
+                                <input type="radio" name="q1-6"><span>2</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q1-6', true)">
+                                <input type="radio" name="q1-6"><span>3</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q1-6', false)">
+                                <input type="radio" name="q1-6"><span>5</span>
+                            </div>
+                            <div class="feedback" id="q1-6"></div>
+                        </div>
+
+                        <!-- INTERMEDIO 1-2 -->
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">7. a⁵ - 3a⁴ + 2a³ - a + 7 es un polinomio de grado:</div>
+                                <span class="difficulty-badge difficulty-intermediate">Intermedio</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q1-7', false)">
+                                <input type="radio" name="q1-7"><span>4</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q1-7', true)">
+                                <input type="radio" name="q1-7"><span>5</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q1-7', false)">
+                                <input type="radio" name="q1-7"><span>3</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q1-7', false)">
+                                <input type="radio" name="q1-7"><span>7</span>
+                            </div>
+                            <div class="feedback" id="q1-7"></div>
+                        </div>
+
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">8. Clasifica: 2x³ - 5x + 1</div>
+                                <span class="difficulty-badge difficulty-intermediate">Intermedio</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q1-8', false)">
+                                <input type="radio" name="q1-8"><span>Binomio de grado 3</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q1-8', true)">
+                                <input type="radio" name="q1-8"><span>Trinomio de grado 3</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q1-8', false)">
+                                <input type="radio" name="q1-8"><span>Monomio de grado 5</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q1-8', false)">
+                                <input type="radio" name="q1-8"><span>Polinomio de grado 2</span>
+                            </div>
+                            <div class="feedback" id="q1-8"></div>
+                        </div>
+
+                        <!-- AVANZADO 1-2 -->
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">9. ¿Qué tipo de expresión es 4x³y² - 2xy + x - 8?</div>
+                                <span class="difficulty-badge difficulty-advanced">Avanzado</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q1-9', false)">
+                                <input type="radio" name="q1-9"><span>Trinomio</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q1-9', true)">
+                                <input type="radio" name="q1-9"><span>Polinomio de grado 5</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q1-9', false)">
+                                <input type="radio" name="q1-9"><span>Binomio cuadrático</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q1-9', false)">
+                                <input type="radio" name="q1-9"><span>Monomio</span>
+                            </div>
+                            <div class="feedback" id="q1-9"></div>
+                        </div>
+
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">10. El grado de -3a²b³ + 5ab - 2a³ es:</div>
+                                <span class="difficulty-badge difficulty-advanced">Avanzado</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q1-10', false)">
+                                <input type="radio" name="q1-10"><span>3</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q1-10', true)">
+                                <input type="radio" name="q1-10"><span>5</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q1-10', false)">
+                                <input type="radio" name="q1-10"><span>4</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q1-10', false)">
+                                <input type="radio" name="q1-10"><span>6</span>
+                            </div>
+                            <div class="feedback" id="q1-10"></div>
+                        </div>
+                    </div>
+                    <button class="btn-primary" onclick="completeModule('m1')">Completar Módulo 1</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MÓDULO 2: LEYES DE EXPONENTES (10 ejercicios) -->
+        <div id="m2" class="content">
+            <div class="lesson">
+                <h2>Módulo 2: Leyes de Exponentes</h2>
+                
+                <div class="tabs">
+                    <button class="tab-button active" onclick="switchTab('m2-aprende', this)">Aprende</button>
+                    <button class="tab-button" onclick="switchTab('m2-ejemplos', this)">Ejemplos</button>
+                    <button class="tab-button" onclick="switchTab('m2-practica', this)">Practica (10)</button>
+                </div>
+
+                <div id="m2-aprende" class="tab-content active">
+                    <div class="lesson-content">
+                        <p><strong>Las leyes de exponentes</strong> son reglas para simplificar operaciones con potencias.</p>
+
+                        <div class="definition-box">
+                            <p style="font-weight: 600; margin-bottom: 0.75rem;">Ley 1: Producto de potencias</p>
+                            <p><span class="math">xᵐ · xⁿ = xᵐ⁺ⁿ</span> → Suma los exponentes</p>
+                        </div>
+
+                        <div class="definition-box">
+                            <p style="font-weight: 600; margin-bottom: 0.75rem;">Ley 2: Cociente de potencias</p>
+                            <p><span class="math">xᵐ ÷ xⁿ = xᵐ⁻ⁿ</span> → Resta los exponentes</p>
+                        </div>
+
+                        <div class="definition-box">
+                            <p style="font-weight: 600; margin-bottom: 0.75rem;">Ley 3: Potencia de potencia</p>
+                            <p><span class="math">(xᵐ)ⁿ = xᵐ·ⁿ</span> → Multiplica los exponentes</p>
+                        </div>
+
+                        <div class="definition-box">
+                            <p style="font-weight: 600; margin-bottom: 0.75rem;">Ley 4: Potencia de un producto</p>
+                            <p><span class="math">(xy)ⁿ = xⁿyⁿ</span> → Distribuye el exponente</p>
+                        </div>
+
+                        <div class="definition-box">
+                            <p style="font-weight: 600; margin-bottom: 0.75rem;">Ley 5: Exponente cero</p>
+                            <p><span class="math">x⁰ = 1</span> (si x ≠ 0)</p>
+                        </div>
+
+                        <div class="definition-box">
+                            <p style="font-weight: 600; margin-bottom: 0.75rem;">Ley 6: Exponente negativo</p>
+                            <p><span class="math">x⁻ⁿ = 1/xⁿ</span></p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="m2-ejemplos" class="tab-content">
+                    <div class="lesson-content">
+                        <div class="example-box">
+                            <div class="example-label">Ejemplo 1: Producto de potencias</div>
+                            <div class="example-content">
+                                <span class="math">a³ · a⁵ = a³⁺⁵ = a⁸</span><br><br>
+                                Sumamos los exponentes: 3 + 5 = 8
+                            </div>
+                        </div>
+
+                        <div class="example-box">
+                            <div class="example-label">Ejemplo 2: Cociente de potencias</div>
+                            <div class="example-content">
+                                <span class="math">x⁷ ÷ x² = x⁷⁻² = x⁵</span><br><br>
+                                Restamos los exponentes: 7 - 2 = 5
+                            </div>
+                        </div>
+
+                        <div class="example-box">
+                            <div class="example-label">Ejemplo 3: Potencia de una potencia</div>
+                            <div class="example-content">
+                                <span class="math">(b⁴)³ = b⁴·³ = b¹²</span><br><br>
+                                Multiplicamos los exponentes: 4 × 3 = 12
+                            </div>
+                        </div>
+
+                        <div class="example-box">
+                            <div class="example-label">Ejemplo 4: Potencia de un producto</div>
+                            <div class="example-content">
+                                <span class="math">(3xy)² = 3² · x² · y² = 9x²y²</span><br><br>
+                                Distribuimos el exponente a cada factor
+                            </div>
+                        </div>
+
+                        <div class="example-box">
+                            <div class="example-label">Ejemplo 5: Exponente cero</div>
+                            <div class="example-content">
+                                <span class="math">7⁰ = 1</span><br><br>
+                                Cualquier número (excepto 0) elevado a cero es 1
+                            </div>
+                        </div>
+
+                        <div class="example-box">
+                            <div class="example-label">Ejemplo 6: Exponente negativo</div>
+                            <div class="example-content">
+                                <span class="math">x⁻³ = 1/x³</span><br><br>
+                                El exponente negativo invierte la expresión
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="m2-practica" class="tab-content">
+                    <div class="quiz-container">
+                        <!-- BÁSICO 1-6 -->
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">1. Simplifica: x⁴ · x³</div>
+                                <span class="difficulty-badge difficulty-basic">Básico</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q2-1', true)">
+                                <input type="radio" name="q2-1"><span>x⁷</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q2-1', false)">
+                                <input type="radio" name="q2-1"><span>x¹²</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q2-1', false)">
+                                <input type="radio" name="q2-1"><span>x⁴</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q2-1', false)">
+                                <input type="radio" name="q2-1"><span>2x⁷</span>
+                            </div>
+                            <div class="feedback" id="q2-1"></div>
+                        </div>
+
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">2. Simplifica: (a²)⁵</div>
+                                <span class="difficulty-badge difficulty-basic">Básico</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q2-2', false)">
+                                <input type="radio" name="q2-2"><span>a⁷</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q2-2', true)">
+                                <input type="radio" name="q2-2"><span>a¹⁰</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q2-2', false)">
+                                <input type="radio" name="q2-2"><span>a²⁵</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q2-2', false)">
+                                <input type="radio" name="q2-2"><span>5a²</span>
+                            </div>
+                            <div class="feedback" id="q2-2"></div>
+                        </div>
+
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">3. Simplifica: y⁶ ÷ y²</div>
+                                <span class="difficulty-badge difficulty-basic">Básico</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q2-3', false)">
+                                <input type="radio" name="q2-3"><span>y⁸</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q2-3', true)">
+                                <input type="radio" name="q2-3"><span>y⁴</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q2-3', false)">
+                                <input type="radio" name="q2-3"><span>y³</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q2-3', false)">
+                                <input type="radio" name="q2-3"><span>y²</span>
+                            </div>
+                            <div class="feedback" id="q2-3"></div>
+                        </div>
+
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">4. Simplifica: (2x)³</div>
+                                <span class="difficulty-badge difficulty-basic">Básico</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q2-4', false)">
+                                <input type="radio" name="q2-4"><span>2x³</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q2-4', false)">
+                                <input type="radio" name="q2-4"><span>6x</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q2-4', true)">
+                                <input type="radio" name="q2-4"><span>8x³</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q2-4', false)">
+                                <input type="radio" name="q2-4"><span>2x</span>
+                            </div>
+                            <div class="feedback" id="q2-4"></div>
+                        </div>
+
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">5. ¿Cuál es el valor de 5⁰?</div>
+                                <span class="difficulty-badge difficulty-basic">Básico</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q2-5', true)">
+                                <input type="radio" name="q2-5"><span>1</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q2-5', false)">
+                                <input type="radio" name="q2-5"><span>0</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q2-5', false)">
+                                <input type="radio" name="q2-5"><span>5</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q2-5', false)">
+                                <input type="radio" name="q2-5"><span>Indefinido</span>
+                            </div>
+                            <div class="feedback" id="q2-5"></div>
+                        </div>
+
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">6. Simplifica: x⁻² </div>
+                                <span class="difficulty-badge difficulty-basic">Básico</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q2-6', true)">
+                                <input type="radio" name="q2-6"><span>1/x²</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q2-6', false)">
+                                <input type="radio" name="q2-6"><span>x²</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q2-6', false)">
+                                <input type="radio" name="q2-6"><span>-x²</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q2-6', false)">
+                                <input type="radio" name="q2-6"><span>2/x</span>
+                            </div>
+                            <div class="feedback" id="q2-6"></div>
+                        </div>
+
+                        <!-- INTERMEDIO 1-2 -->
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">7. Simplifica: a⁴ · a² ÷ a³</div>
+                                <span class="difficulty-badge difficulty-intermediate">Intermedio</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q2-7', false)">
+                                <input type="radio" name="q2-7"><span>a²</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q2-7', true)">
+                                <input type="radio" name="q2-7"><span>a³</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q2-7', false)">
+                                <input type="radio" name="q2-7"><span>a⁹</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q2-7', false)">
+                                <input type="radio" name="q2-7"><span>a</span>
+                            </div>
+                            <div class="feedback" id="q2-7"></div>
+                        </div>
+
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">8. Simplifica: (x²y³)²</div>
+                                <span class="difficulty-badge difficulty-intermediate">Intermedio</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q2-8', true)">
+                                <input type="radio" name="q2-8"><span>x⁴y⁶</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q2-8', false)">
+                                <input type="radio" name="q2-8"><span>x⁴y⁹</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q2-8', false)">
+                                <input type="radio" name="q2-8"><span>x²y⁶</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q2-8', false)">
+                                <input type="radio" name="q2-8"><span>2x²y³</span>
+                            </div>
+                            <div class="feedback" id="q2-8"></div>
+                        </div>
+
+                        <!-- AVANZADO 1-2 -->
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">9. Simplifica: (b³)⁴ ÷ b⁵</div>
+                                <span class="difficulty-badge difficulty-advanced">Avanzado</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q2-9', true)">
+                                <input type="radio" name="q2-9"><span>b⁷</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q2-9', false)">
+                                <input type="radio" name="q2-9"><span>b⁶</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q2-9', false)">
+                                <input type="radio" name="q2-9"><span>b¹²</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q2-9', false)">
+                                <input type="radio" name="q2-9"><span>b⁸</span>
+                            </div>
+                            <div class="feedback" id="q2-9"></div>
+                        </div>
+
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">10. Simplifica: (2a³b)² · (ab)³ ÷ (a²b²)</div>
+                                <span class="difficulty-badge difficulty-advanced">Avanzado</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q2-10', false)">
+                                <input type="radio" name="q2-10"><span>4a⁸b⁵</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q2-10', true)">
+                                <input type="radio" name="q2-10"><span>4a⁸b⁵</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q2-10', false)">
+                                <input type="radio" name="q2-10"><span>4a⁵b³</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q2-10', false)">
+                                <input type="radio" name="q2-10"><span>2a⁸b⁴</span>
+                            </div>
+                            <div class="feedback" id="q2-10"></div>
+                        </div>
+                    </div>
+                    <button class="btn-primary" onclick="completeModule('m2')">Completar Módulo 2</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MÓDULO 3: LEYES DE SIGNOS (10 ejercicios) -->
+        <div id="m3" class="content">
+            <div class="lesson">
+                <h2>Módulo 3: Leyes de Signos</h2>
+                
+                <div class="tabs">
+                    <button class="tab-button active" onclick="switchTab('m3-aprende', this)">Aprende</button>
+                    <button class="tab-button" onclick="switchTab('m3-ejemplos', this)">Ejemplos</button>
+                    <button class="tab-button" onclick="switchTab('m3-practica', this)">Practica (10)</button>
+                </div>
+
+                <div id="m3-aprende" class="tab-content active">
+                    <div class="lesson-content">
+                        <p><strong>Las leyes de signos</strong> determinan el signo del resultado en multiplicación y división.</p>
+
+                        <div class="definition-box">
+                            <p style="font-weight: 600; margin-bottom: 1rem;">Regla fundamental:</p>
+                            <p style="margin-bottom: 0.5rem;">Signos iguales → Resultado positivo (+)</p>
+                            <p>Signos diferentes → Resultado negativo (-)</p>
+                        </div>
+
+                        <div class="definition-box" style="margin-top: 1.5rem;">
+                            <p style="font-weight: 600; margin-bottom: 1rem;">Multiplicación:</p>
+                            <p>(+) × (+) = (+)</p>
+                            <p>(-) × (-) = (+)</p>
+                            <p>(+) × (-) = (-)</p>
+                            <p>(-) × (+) = (-)</p>
+                        </div>
+
+                        <div class="definition-box" style="margin-top: 1.5rem;">
+                            <p style="font-weight: 600; margin-bottom: 1rem;">División (mismas reglas):</p>
+                            <p>(+) ÷ (+) = (+)</p>
+                            <p>(-) ÷ (-) = (+)</p>
+                            <p>(+) ÷ (-) = (-)</p>
+                            <p>(-) ÷ (+) = (-)</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="m3-ejemplos" class="tab-content">
+                    <div class="lesson-content">
+                        <div class="example-box">
+                            <div class="example-label">Ejemplo 1: Multiplicación de números positivos</div>
+                            <div class="example-content">
+                                (5) × (3) = 15<br>
+                                Positivo × Positivo = Positivo
+                            </div>
+                        </div>
+
+                        <div class="example-box">
+                            <div class="example-label">Ejemplo 2: Multiplicación de números negativos</div>
+                            <div class="example-content">
+                                (-2) × (-5) = 10<br>
+                                Negativo × Negativo = Positivo
+                            </div>
+                        </div>
+
+                        <div class="example-box">
+                            <div class="example-label">Ejemplo 3: Multiplicación de signos diferentes</div>
+                            <div class="example-content">
+                                (-3) × (4) = -12<br>
+                                Negativo × Positivo = Negativo
+                            </div>
+                        </div>
+
+                        <div class="example-box">
+                            <div class="example-label">Ejemplo 4: División con signos iguales</div>
+                            <div class="example-content">
+                                (-20) ÷ (-4) = 5<br>
+                                Negativo ÷ Negativo = Positivo
+                            </div>
+                        </div>
+
+                        <div class="example-box">
+                            <div class="example-label">Ejemplo 5: División con signos diferentes</div>
+                            <div class="example-content">
+                                (15) ÷ (-3) = -5<br>
+                                Positivo ÷ Negativo = Negativo
+                            </div>
+                        </div>
+
+                        <div class="example-box">
+                            <div class="example-label">Ejemplo 6: Con múltiples factores</div>
+                            <div class="example-content">
+                                (-2) × (-3) × (4) = 24<br>
+                                (-2) × (-3) = 6 (positivo)<br>
+                                6 × 4 = 24 (positivo)
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="m3-practica" class="tab-content">
+                    <div class="quiz-container">
+                        <!-- BÁSICO 1-6 -->
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">1. Calcula: (-3) × (4)</div>
+                                <span class="difficulty-badge difficulty-basic">Básico</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q3-1', false)">
+                                <input type="radio" name="q3-1"><span>12</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q3-1', true)">
+                                <input type="radio" name="q3-1"><span>-12</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q3-1', false)">
+                                <input type="radio" name="q3-1"><span>-1</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q3-1', false)">
+                                <input type="radio" name="q3-1"><span>7</span>
+                            </div>
+                            <div class="feedback" id="q3-1"></div>
+                        </div>
+
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">2. Calcula: (-2) × (-5)</div>
+                                <span class="difficulty-badge difficulty-basic">Básico</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q3-2', true)">
+                                <input type="radio" name="q3-2"><span>10</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q3-2', false)">
+                                <input type="radio" name="q3-2"><span>-10</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q3-2', false)">
+                                <input type="radio" name="q3-2"><span>-7</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q3-2', false)">
+                                <input type="radio" name="q3-2"><span>3</span>
+                            </div>
+                            <div class="feedback" id="q3-2"></div>
+                        </div>
+
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">3. Calcula: (6) × (3)</div>
+                                <span class="difficulty-badge difficulty-basic">Básico</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q3-3', true)">
+                                <input type="radio" name="q3-3"><span>18</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q3-3', false)">
+                                <input type="radio" name="q3-3"><span>-18</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q3-3', false)">
+                                <input type="radio" name="q3-3"><span>9</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q3-3', false)">
+                                <input type="radio" name="q3-3"><span>3</span>
+                            </div>
+                            <div class="feedback" id="q3-3"></div>
+                        </div>
+
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">4. Calcula: (-20) ÷ (-4)</div>
+                                <span class="difficulty-badge difficulty-basic">Básico</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q3-4', true)">
+                                <input type="radio" name="q3-4"><span>5</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q3-4', false)">
+                                <input type="radio" name="q3-4"><span>-5</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q3-4', false)">
+                                <input type="radio" name="q3-4"><span>24</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q3-4', false)">
+                                <input type="radio" name="q3-4"><span>-16</span>
+                            </div>
+                            <div class="feedback" id="q3-4"></div>
+                        </div>
+
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">5. Calcula: (15) ÷ (-3)</div>
+                                <span class="difficulty-badge difficulty-basic">Básico</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q3-5', false)">
+                                <input type="radio" name="q3-5"><span>5</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q3-5', true)">
+                                <input type="radio" name="q3-5"><span>-5</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q3-5', false)">
+                                <input type="radio" name="q3-5"><span>-12</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q3-5', false)">
+                                <input type="radio" name="q3-5"><span>18</span>
+                            </div>
+                            <div class="feedback" id="q3-5"></div>
+                        </div>
+
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">6. ¿Cuál es el signo de (-2) × (-3) × (4)?</div>
+                                <span class="difficulty-badge difficulty-basic">Básico</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q3-6', true)">
+                                <input type="radio" name="q3-6"><span>Positivo</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q3-6', false)">
+                                <input type="radio" name="q3-6"><span>Negativo</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q3-6', false)">
+                                <input type="radio" name="q3-6"><span>Cero</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q3-6', false)">
+                                <input type="radio" name="q3-6"><span>Indeterminado</span>
+                            </div>
+                            <div class="feedback" id="q3-6"></div>
+                        </div>
+
+                        <!-- INTERMEDIO 1-2 -->
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">7. Simplifica: (-3x) × (4y)</div>
+                                <span class="difficulty-badge difficulty-intermediate">Intermedio</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q3-7', false)">
+                                <input type="radio" name="q3-7"><span>12xy</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q3-7', true)">
+                                <input type="radio" name="q3-7"><span>-12xy</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q3-7', false)">
+                                <input type="radio" name="q3-7"><span>-xy</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q3-7', false)">
+                                <input type="radio" name="q3-7"><span>7xy</span>
+                            </div>
+                            <div class="feedback" id="q3-7"></div>
+                        </div>
+
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">8. Simplifica: (-2a²) × (-5b)</div>
+                                <span class="difficulty-badge difficulty-intermediate">Intermedio</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q3-8', true)">
+                                <input type="radio" name="q3-8"><span>10a²b</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q3-8', false)">
+                                <input type="radio" name="q3-8"><span>-10a²b</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q3-8', false)">
+                                <input type="radio" name="q3-8"><span>10a³b</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q3-8', false)">
+                                <input type="radio" name="q3-8"><span>-7a²b</span>
+                            </div>
+                            <div class="feedback" id="q3-8"></div>
+                        </div>
+
+                        <!-- AVANZADO 1-2 -->
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">9. Calcula: (-2) × (-3) × (-4) × (1)</div>
+                                <span class="difficulty-badge difficulty-advanced">Avanzado</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q3-9', false)">
+                                <input type="radio" name="q3-9"><span>24</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q3-9', true)">
+                                <input type="radio" name="q3-9"><span>-24</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q3-9', false)">
+                                <input type="radio" name="q3-9"><span>-9</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q3-9', false)">
+                                <input type="radio" name="q3-9"><span>10</span>
+                            </div>
+                            <div class="feedback" id="q3-9"></div>
+                        </div>
+
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">10. Simplifica: (-20x³) ÷ (-4x)</div>
+                                <span class="difficulty-badge difficulty-advanced">Avanzado</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q3-10', true)">
+                                <input type="radio" name="q3-10"><span>5x²</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q3-10', false)">
+                                <input type="radio" name="q3-10"><span>-5x²</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q3-10', false)">
+                                <input type="radio" name="q3-10"><span>5x³</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q3-10', false)">
+                                <input type="radio" name="q3-10"><span>-24x²</span>
+                            </div>
+                            <div class="feedback" id="q3-10"></div>
+                        </div>
+                    </div>
+                    <button class="btn-primary" onclick="completeModule('m3')">Completar Módulo 3</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- MÓDULO 4: OPERACIONES BÁSICAS (10 ejercicios) -->
+        <div id="m4" class="content">
+            <div class="lesson">
+                <h2>Módulo 4: Operaciones Básicas con Polinomios</h2>
+                
+                <div class="tabs">
+                    <button class="tab-button active" onclick="switchTab('m4-aprende', this)">Aprende</button>
+                    <button class="tab-button" onclick="switchTab('m4-ejemplos', this)">Ejemplos</button>
+                    <button class="tab-button" onclick="switchTab('m4-practica', this)">Practica (10)</button>
+                </div>
+
+                <div id="m4-aprende" class="tab-content active">
+                    <div class="lesson-content">
+                        <p><strong>Las operaciones básicas con polinomios</strong> son suma, resta, multiplicación y división. Todas siguen las leyes anteriores.</p>
+
+                        <div class="definition-box">
+                            <p style="font-weight: 600; margin-bottom: 1rem;">Suma y resta:</p>
+                            <p>Solo pueden sumarse o restarse términos semejantes. Se suman/restan los coeficientes y se mantiene la parte literal igual.</p>
+                        </div>
+
+                        <div class="definition-box" style="margin-top: 1.5rem;">
+                            <p style="font-weight: 600; margin-bottom: 1rem;">Multiplicación:</p>
+                            <p>Multiplica coeficientes (ley de signos) y multiplica variables (ley de exponentes).</p>
+                        </div>
+
+                        <div class="definition-box" style="margin-top: 1.5rem;">
+                            <p style="font-weight: 600; margin-bottom: 1rem;">Multiplicación por un polinomio (distributiva):</p>
+                            <p>Multiplica cada término del primer polinomio por cada término del segundo.</p>
+                        </div>
+
+                        <div class="definition-box" style="margin-top: 1.5rem;">
+                            <p style="font-weight: 600; margin-bottom: 1rem;">División:</p>
+                            <p>Divide coeficientes (ley de signos) y divide variables (resta exponentes).</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="m4-ejemplos" class="tab-content">
+                    <div class="lesson-content">
+                        <div class="example-box">
+                            <div class="example-label">Ejemplo 1: Suma de términos semejantes</div>
+                            <div class="example-content">
+                                <span class="math">3x + 2x = 5x</span><br><br>
+                                Paso 1: Identificar términos semejantes (ambos tienen x)<br>
+                                Paso 2: Sumar coeficientes: 3 + 2 = 5<br>
+                                Paso 3: Mantener la variable: 5x
+                            </div>
+                        </div>
+
+                        <div class="example-box">
+                            <div class="example-label">Ejemplo 2: Suma de polinomios complejos</div>
+                            <div class="example-content">
+                                (2x² + 3x - 1) + (x² - 2x + 4)<br><br>
+                                Paso 1: Agrupar términos semejantes<br>
+                                = (2x² + x²) + (3x - 2x) + (-1 + 4)<br>
+                                Paso 2: Sumar cada grupo<br>
+                                = 3x² + x + 3
+                            </div>
+                        </div>
+
+                        <div class="example-box">
+                            <div class="example-label">Ejemplo 3: Resta de polinomios</div>
+                            <div class="example-content">
+                                (5a² + 3a) - (2a² - a)<br><br>
+                                Paso 1: Cambiar signos del segundo polinomio<br>
+                                = 5a² + 3a - 2a² + a<br>
+                                Paso 2: Agrupar términos semejantes<br>
+                                = (5a² - 2a²) + (3a + a)<br>
+                                Paso 3: Simplificar<br>
+                                = 3a² + 4a
+                            </div>
+                        </div>
+
+                        <div class="example-box">
+                            <div class="example-label">Ejemplo 4: Multiplicación de monomios</div>
+                            <div class="example-content">
+                                (2a) × (3a²) = 6a³<br><br>
+                                Paso 1: Multiplicar coeficientes: 2 × 3 = 6<br>
+                                Paso 2: Multiplicar variables: a × a² = a³ (suma exponentes: 1 + 2 = 3)<br>
+                                Paso 3: Resultado: 6a³
+                            </div>
+                        </div>
+
+                        <div class="example-box">
+                            <div class="example-label">Ejemplo 5: Multiplicación con signos</div>
+                            <div class="example-content">
+                                (-3b) × (2b) = -6b²<br><br>
+                                Paso 1: Multiplicar coeficientes: (-3) × 2 = -6 (ley de signos)<br>
+                                Paso 2: Multiplicar variables: b × b = b²<br>
+                                Paso 3: Resultado: -6b²
+                            </div>
+                        </div>
+
+                        <div class="example-box">
+                            <div class="example-label">Ejemplo 6: Propiedad distributiva</div>
+                            <div class="example-content">
+                                2x(x² - 3x + 5)<br><br>
+                                Paso 1: Multiplicar 2x por cada término<br>
+                                = 2x · x² + 2x · (-3x) + 2x · 5<br>
+                                Paso 2: Realizar cada multiplicación<br>
+                                = 2x³ - 6x² + 10x<br>
+                                Paso 3: Resultado: 2x³ - 6x² + 10x
+                            </div>
+                        </div>
+
+                        <div class="example-box">
+                            <div class="example-label">Ejemplo 7: División de monomios</div>
+                            <div class="example-content">
+                                (20x⁴) ÷ (5x²) = 4x²<br><br>
+                                Paso 1: Dividir coeficientes: 20 ÷ 5 = 4<br>
+                                Paso 2: Dividir variables: x⁴ ÷ x² = x² (resta exponentes: 4 - 2 = 2)<br>
+                                Paso 3: Resultado: 4x²
+                            </div>
+                        </div>
+
+                        <div class="example-box">
+                            <div class="example-label">Ejemplo 8: División con signos</div>
+                            <div class="example-content">
+                                (-12y³) ÷ (4y) = -3y²<br><br>
+                                Paso 1: Dividir coeficientes: (-12) ÷ 4 = -3 (ley de signos)<br>
+                                Paso 2: Dividir variables: y³ ÷ y = y² (resta exponentes: 3 - 1 = 2)<br>
+                                Paso 3: Resultado: -3y²
+                            </div>
+                        </div>
+
+                        <div class="example-box">
+                            <div class="example-label">Ejemplo 9: Combinación de operaciones</div>
+                            <div class="example-content">
+                                4x² + 3x + 2x² - x<br><br>
+                                Paso 1: Agrupar términos semejantes<br>
+                                = (4x² + 2x²) + (3x - x)<br>
+                                Paso 2: Sumar términos semejantes<br>
+                                = 6x² + 2x
+                            </div>
+                        </div>
+
+                        <div class="example-box">
+                            <div class="example-label">Ejemplo 10: Operaciones múltiples</div>
+                            <div class="example-content">
+                                3a²b - 2ab² + 5a²b - ab²<br><br>
+                                Paso 1: Agrupar términos semejantes<br>
+                                = (3a²b + 5a²b) + (-2ab² - ab²)<br>
+                                Paso 2: Sumar coeficientes<br>
+                                = 8a²b + (-3ab²)<br>
+                                Paso 3: Resultado: 8a²b - 3ab²
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="m4-practica" class="tab-content">
+                    <div class="quiz-container">
+                        <!-- BÁSICO 1-6 -->
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">1. Simplifica: 3x + 2x</div>
+                                <span class="difficulty-badge difficulty-basic">Básico</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q4-1', true)">
+                                <input type="radio" name="q4-1"><span>5x</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q4-1', false)">
+                                <input type="radio" name="q4-1"><span>x</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q4-1', false)">
+                                <input type="radio" name="q4-1"><span>6x</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q4-1', false)">
+                                <input type="radio" name="q4-1"><span>5x²</span>
+                            </div>
+                            <div class="feedback" id="q4-1"></div>
+                        </div>
+
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">2. Simplifica: 7a² - 3a²</div>
+                                <span class="difficulty-badge difficulty-basic">Básico</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q4-2', true)">
+                                <input type="radio" name="q4-2"><span>4a²</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q4-2', false)">
+                                <input type="radio" name="q4-2"><span>10a²</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q4-2', false)">
+                                <input type="radio" name="q4-2"><span>4a</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q4-2', false)">
+                                <input type="radio" name="q4-2"><span>a²</span>
+                            </div>
+                            <div class="feedback" id="q4-2"></div>
+                        </div>
+
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">3. Multiplica: (2a) × (3a²)</div>
+                                <span class="difficulty-badge difficulty-basic">Básico</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q4-3', false)">
+                                <input type="radio" name="q4-3"><span>5a³</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q4-3', true)">
+                                <input type="radio" name="q4-3"><span>6a³</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q4-3', false)">
+                                <input type="radio" name="q4-3"><span>6a²</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q4-3', false)">
+                                <input type="radio" name="q4-3"><span>6a</span>
+                            </div>
+                            <div class="feedback" id="q4-3"></div>
+                        </div>
+
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">4. Divide: (20x⁴) ÷ (5x²)</div>
+                                <span class="difficulty-badge difficulty-basic">Básico</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q4-4', true)">
+                                <input type="radio" name="q4-4"><span>4x²</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q4-4', false)">
+                                <input type="radio" name="q4-4"><span>4x³</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q4-4', false)">
+                                <input type="radio" name="q4-4"><span>4x</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q4-4', false)">
+                                <input type="radio" name="q4-4"><span>100x⁶</span>
+                            </div>
+                            <div class="feedback" id="q4-4"></div>
+                        </div>
+
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">5. Simplifica: 4x² + 3x + 2x²</div>
+                                <span class="difficulty-badge difficulty-basic">Básico</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q4-5', true)">
+                                <input type="radio" name="q4-5"><span>6x² + 3x</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q4-5', false)">
+                                <input type="radio" name="q4-5"><span>9x</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q4-5', false)">
+                                <input type="radio" name="q4-5"><span>9x²</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q4-5', false)">
+                                <input type="radio" name="q4-5"><span>6x + 3x</span>
+                            </div>
+                            <div class="feedback" id="q4-5"></div>
+                        </div>
+
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">6. Multiplica: (-3b) × (2b)</div>
+                                <span class="difficulty-badge difficulty-basic">Básico</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q4-6', false)">
+                                <input type="radio" name="q4-6"><span>6b²</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q4-6', true)">
+                                <input type="radio" name="q4-6"><span>-6b²</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q4-6', false)">
+                                <input type="radio" name="q4-6"><span>-b</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q4-6', false)">
+                                <input type="radio" name="q4-6"><span>-5b</span>
+                            </div>
+                            <div class="feedback" id="q4-6"></div>
+                        </div>
+
+                        <!-- INTERMEDIO 1-2 -->
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">7. Simplifica: 4x² + 3x + 2x² - x</div>
+                                <span class="difficulty-badge difficulty-intermediate">Intermedio</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q4-7', true)">
+                                <input type="radio" name="q4-7"><span>6x² + 2x</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q4-7', false)">
+                                <input type="radio" name="q4-7"><span>7x² + 4x</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q4-7', false)">
+                                <input type="radio" name="q4-7"><span>6x² + 3x</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q4-7', false)">
+                                <input type="radio" name="q4-7"><span>4x + 2x²</span>
+                            </div>
+                            <div class="feedback" id="q4-7"></div>
+                        </div>
+
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">8. Distribuye: 2x(x² - 3x + 5)</div>
+                                <span class="difficulty-badge difficulty-intermediate">Intermedio</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q4-8', false)">
+                                <input type="radio" name="q4-8"><span>2x³ - 3x² + 5x</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q4-8', true)">
+                                <input type="radio" name="q4-8"><span>2x³ - 6x² + 10x</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q4-8', false)">
+                                <input type="radio" name="q4-8"><span>2x³ + 3x² + 5x</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q4-8', false)">
+                                <input type="radio" name="q4-8"><span>x³ - 6x² + 10x</span>
+                            </div>
+                            <div class="feedback" id="q4-8"></div>
+                        </div>
+
+                        <!-- AVANZADO 1-2 -->
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">9. Simplifica: 3a²b - 2ab² + 5a²b - ab²</div>
+                                <span class="difficulty-badge difficulty-advanced">Avanzado</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q4-9', true)">
+                                <input type="radio" name="q4-9"><span>8a²b - 3ab²</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q4-9', false)">
+                                <input type="radio" name="q4-9"><span>2a²b - 4ab²</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q4-9', false)">
+                                <input type="radio" name="q4-9"><span>2a²b + 3ab²</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q4-9', false)">
+                                <input type="radio" name="q4-9"><span>8a⁴b³</span>
+                            </div>
+                            <div class="feedback" id="q4-9"></div>
+                        </div>
+
+                        <div class="question">
+                            <div class="question-header">
+                                <div class="question-text">10. Multiplica: (3x²y) × (-2xy²) × (4y)</div>
+                                <span class="difficulty-badge difficulty-advanced">Avanzado</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q4-10', false)">
+                                <input type="radio" name="q4-10"><span>-24x³y⁴</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q4-10', true)">
+                                <input type="radio" name="q4-10"><span>-24x³y⁴</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q4-10', false)">
+                                <input type="radio" name="q4-10"><span>24x³y⁴</span>
+                            </div>
+                            <div class="option" onclick="checkAnswer(this, 'q4-10', false)">
+                                <input type="radio" name="q4-10"><span>-24x²y³</span>
+                            </div>
+                            <div class="feedback" id="q4-10"></div>
+                        </div>
+                    </div>
+                    <button class="btn-primary" onclick="completeModule('m4')">Completar Módulo 4</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- BUTTON TO RETURN HOME -->
+        <div style="text-align: center; margin-top: 2rem;">
+            <button class="btn-secondary" onclick="goHome()">Volver al inicio</button>
+        </div>
+    </div>
+
+    <script>
+        const completedModules = {};
+
+        function goHome() {
+            document.querySelectorAll('.content').forEach(el => el.classList.remove('active'));
+            document.getElementById('modulesView').style.display = 'block';
+            document.getElementById('calculatorPanel').classList.remove('active');
+            document.querySelector('.toolbar button:first-child').classList.add('active');
+            document.querySelectorAll('.toolbar button').forEach((btn, i) => {
+                if (i === 0) btn.classList.add('active');
+                else btn.classList.remove('active');
+            });
+            window.scrollTo(0, 0);
+        }
+
+        function goToModule(moduleId) {
+            document.getElementById('modulesView').style.display = 'none';
+            document.getElementById('calculatorPanel').classList.remove('active');
+            document.querySelectorAll('.content').forEach(el => el.classList.remove('active'));
+            document.getElementById(moduleId).classList.add('active');
+            document.querySelectorAll('.toolbar button').forEach(btn => btn.classList.remove('active'));
+            window.scrollTo(0, 0);
+        }
+
+        function showCalculator() {
+            document.getElementById('modulesView').style.display = 'none';
+            document.querySelectorAll('.content').forEach(el => el.classList.remove('active'));
+            document.getElementById('calculatorPanel').classList.add('active');
+            document.querySelectorAll('.toolbar button').forEach((btn, i) => {
+                if (i === 1) btn.classList.add('active');
+                else btn.classList.remove('active');
+            });
+            window.scrollTo(0, 0);
+        }
+
+        function switchTab(tabId, button) {
+            const parent = button.parentElement;
+            parent.querySelectorAll('.tab-button').forEach(b => b.classList.remove('active'));
+            button.classList.add('active');
+            
+            const container = button.closest('.lesson');
+            container.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            container.querySelector('#' + tabId).classList.add('active');
+        }
+
+        function switchCalcTab(tabId, button) {
+            document.querySelectorAll('.calculator-tab-button').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.calculator-content').forEach(c => c.classList.remove('active'));
+            button.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        function updateExpExample() {
+            const op = document.getElementById('expOp').value;
+            let example = '';
+            if (op === 'producto') example = 'ej: x⁴ · x³ = x⁷';
+            else if (op === 'cociente') example = 'ej: x⁷ ÷ x³ = x⁴';
+            else example = 'ej: (x²)³ = x⁶';
+        }
+
+        function calcExponentes() {
+            const op = document.getElementById('expOp').value;
+            const variable = document.getElementById('expVar').value || 'x';
+            const exp1 = parseInt(document.getElementById('exp1').value) || 0;
+            const exp2 = parseInt(document.getElementById('exp2').value) || 0;
+            
+            let resultado = '';
+            let expResult = 0;
+            
+            if (op === 'producto') {
+                expResult = exp1 + exp2;
+                resultado = `${variable}^${exp1} · ${variable}^${exp2} = ${variable}^${expResult}`;
+            } else if (op === 'cociente') {
+                expResult = exp1 - exp2;
+                resultado = `${variable}^${exp1} ÷ ${variable}^${exp2} = ${variable}^${expResult}`;
+            } else if (op === 'potencia') {
+                expResult = exp1 * exp2;
+                resultado = `(${variable}^${exp1})^${exp2} = ${variable}^${expResult}`;
+            }
+            
+            document.getElementById('expOutput').textContent = resultado;
+            document.getElementById('expResult').classList.add('show');
+        }
+
+        function clasificarExpresion() {
+            const expr = document.getElementById('clasifExpr').value.trim();
+            const terminos = expr.split(/[\+\-]/).filter(t => t.trim());
+            const numTerminos = terminos.length;
+            
+            let tipo = 'Desconocido';
+            if (numTerminos === 1) tipo = 'Monomio';
+            else if (numTerminos === 2) tipo = 'Binomio';
+            else if (numTerminos === 3) tipo = 'Trinomio';
+            else tipo = 'Polinomio';
+            
+            const grados = terminos.map(t => {
+                let maxExp = 0;
+                const matches = t.match(/([a-zA-Z])(\d*)/g);
+                if (matches) {
+                    matches.forEach(m => {
+                        const exp = parseInt(m.match(/\d+/)?.[0] || 1);
+                        maxExp += exp;
+                    });
+                }
+                return maxExp;
+            });
+            const grado = Math.max(...grados);
+            
+            const output = `${tipo} de grado ${grado}\nTerminos: ${numTerminos}`;
+            document.getElementById('clasifOutput').textContent = output;
+            document.getElementById('clasifResult').classList.add('show');
+        }
+
+        function calcOperaciones() {
+            const tipo = document.getElementById('opsType').value;
+            const mono1 = document.getElementById('mono1').value.trim();
+            const mono2 = document.getElementById('mono2').value.trim();
+            
+            const regex = /^([+-]?\d*)([a-zA-Z]*)(\d*)$/;
+            const match1 = mono1.match(/([+-]?\d+)([a-zA-Z])(\d*)/);
+            const match2 = mono2.match(/([+-]?\d+)([a-zA-Z])(\d*)/);
+            
+            if (!match1 || !match2) {
+                document.getElementById('opsOutput').textContent = 'Formato incorrecto. Use: 3x² o -2y';
+                document.getElementById('opsResult').classList.add('show');
+                return;
+            }
+            
+            const coef1 = parseInt(match1[1]) || 1;
+            const var1 = match1[2];
+            const exp1 = parseInt(match1[3]) || 1;
+            
+            const coef2 = parseInt(match2[1]) || 1;
+            const var2 = match2[2];
+            const exp2 = parseInt(match2[3]) || 1;
+            
+            let resultado = '';
+            if (tipo === 'mult') {
+                const newCoef = coef1 * coef2;
+                const newExp = exp1 + exp2;
+                resultado = `${mono1} × ${mono2} = ${newCoef}${var1}^${newExp}`;
+            } else {
+                const newCoef = coef1 / coef2;
+                const newExp = exp1 - exp2;
+                resultado = `${mono1} ÷ ${mono2} = ${newCoef}${var1}${newExp > 0 ? '^' + newExp : ''}`;
+            }
+            
+            document.getElementById('opsOutput').textContent = resultado;
+            document.getElementById('opsResult').classList.add('show');
+        }
+
+        function calcSignos() {
+            const op = document.getElementById('signoOp').value;
+            const signo1 = document.getElementById('signo1').value;
+            const signo2 = document.getElementById('signo2').value;
+            
+            const iguales = signo1 === signo2;
+            const resultado = iguales ? '+' : '-';
+            const descripcion = iguales ? 'Signos iguales → Positivo' : 'Signos diferentes → Negativo';
+            
+            const output = `${signo1} ${op === 'mult' ? '×' : '÷'} ${signo2} = ${resultado}\n${descripcion}`;
+            document.getElementById('signoOutput').textContent = output;
+            document.getElementById('signoResult').classList.add('show');
+        }
+
+        function checkAnswer(element, questionId, isCorrect) {
+            const options = element.parentElement.querySelectorAll('.option');
+            options.forEach(opt => opt.classList.remove('correct', 'incorrect'));
+
+            const feedbackEl = document.getElementById(questionId);
+            if (isCorrect) {
+                element.classList.add('correct');
+                feedbackEl.textContent = '✓ ¡Correcto!';
+                feedbackEl.classList.add('show', 'correct');
+            } else {
+                element.classList.add('incorrect');
+                feedbackEl.textContent = '✗ Intenta nuevamente.';
+                feedbackEl.classList.add('show', 'incorrect');
+            }
+        }
+
+        function completeModule(moduleId) {
+            completedModules[moduleId] = true;
+            document.getElementById(`status-${moduleId}`).textContent = '✓ Completado';
+            document.getElementById(`status-${moduleId}`).classList.add('completed');
+            document.querySelector(`[onclick="goToModule('${moduleId}')"]`).classList.add('completed');
+            updateProgress();
+        }
+
+        function updateProgress() {
+            const completed = Object.keys(completedModules).length;
+            const percentage = (completed / 5) * 100;
+            document.getElementById('progressFill').style.width = percentage + '%';
+            document.getElementById('progressText').textContent = completed;
+        }
+    </script>
+</body>
+</html>
